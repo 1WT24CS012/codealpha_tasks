@@ -1,220 +1,216 @@
-// IMAGE COLLECTION
-const images = [
-    {
-        title: "Whispers of Nature",
-        category: "Nature",
-        url: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900"
-    },
-    {
-        title: "Into the Mountains",
-        category: "Nature",
-        url: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900"
-    },
-    {
-        title: "Ocean Dreams",
-        category: "Nature",
-        url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900"
-    },
-    {
-        title: "Modern Architecture",
-        category: "Architecture",
-        url: "https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=900"
-    },
-    {
-        title: "Urban Geometry",
-        category: "Architecture",
-        url: "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=900"
-    },
-    {
-        title: "City Lines",
-        category: "Architecture",
-        url: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=900"
-    },
-    {
-        title: "Little Green Things",
-        category: "Lifestyle",
-        url: "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=900"
-    },
-    {
-        title: "A Quiet Afternoon",
-        category: "Lifestyle",
-        url: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900"
-    },
-    {
-        title: "Simple Living",
-        category: "Lifestyle",
-        url: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900"
+// AQUACALC - ELEMENTS
+const currentOperand = document.getElementById("current-operand");
+const previousOperand = document.getElementById("previous-operand");
+
+const numberButtons = document.querySelectorAll("[data-number]");
+const operatorButtons = document.querySelectorAll("[data-operator]");
+const actionButtons = document.querySelectorAll("[data-action]");
+
+// CALCULATOR VARIABLES
+let currentValue = "0";
+let previousValue = "";
+let selectedOperator = null;
+let shouldResetScreen = false;
+
+// UPDATE DISPLAY
+function updateDisplay() {
+    currentOperand.textContent = currentValue;
+
+    previousOperand.textContent = selectedOperator
+        ? previousValue + " " +selectedOperator
+        : previousValue;
+}
+
+// ADD NUMBER
+function appendNumber(number) {
+    if (shouldResetScreen) {
+        currentValue = number;
+        shouldResetScreen = false;
+    } else {
+        if (currentValue === "0") {
+            currentValue = number;
+        } else {
+            currentValue += number;
+        }
     }
-];
 
-// ELEMENTS
-const gallery = document.getElementById("gallery-grid");
-const filterButtons = document.querySelectorAll(".filter-btn");
-const imageCount = document.getElementById("image-count");
+    updateDisplay();
+}
 
-const lightbox = document.getElementById("lightbox");
-const lightboxImg = document.getElementById("lightbox-img");
-const lightboxTitle = document.getElementById("lightbox-title");
-const lightboxCategory = document.getElementById("lightbox-category");
+// ADD DECIMAL
+function appendDecimal() {
+    if (shouldResetScreen) {
+        currentValue = "0";
+        shouldResetScreen = false;
+    }
 
-const closeBtn = document.getElementById("close-btn");
-const prevBtn = document.getElementById("prev-btn");
-const nextBtn = document.getElementById("next-btn");
+    if (!currentValue.includes(".")) {
+        currentValue += ".";
+    }
 
-let currentImages = [...images];
-let currentIndex = 0;
-let lastFocusedElement = null;
+    updateDisplay();
+}
 
-// DISPLAY IMAGES
-function displayImages(category = "All") {
+// SELECT OPERATOR
+function chooseOperator(operator) {
+    if (selectedOperator !== null && !shouldResetScreen) {
+        calculate();
+    }
 
-    const filteredImages = category === "All"
-        ? images
-        : images.filter(image => image.category === category);
+    previousValue = currentValue;
+    selectedOperator = operator;
+    shouldResetScreen = true;
 
-    currentImages = filteredImages;
+    updateDisplay();
+}
 
-    imageCount.textContent = filteredImages.length+ "photographs";
+// CALCULATE RESULT
+function calculate() {
+    if (selectedOperator === null || shouldResetScreen) {
+        return;
+    }
 
-    gallery.innerHTML = "";
+    const firstNumber = parseFloat(previousValue);
+    const secondNumber = parseFloat(currentValue);
+    const operator = selectedOperator;
 
-    filteredImages.forEach((image, index) => {
+    let result;
 
-        const card = document.createElement("article");
+    switch (operator) {
+        case "+":
+            result = firstNumber + secondNumber;
+            break;
 
-        card.className = "gallery-card";
-        card.tabIndex = 0;
-        card.setAttribute("role", "button");
-        card.setAttribute("aria-label", 'View ${image.title}');
+        case "-":
+            result = firstNumber - secondNumber;
+            break;
 
-        card.innerHTML = `
-            <img src="${image.url}"
-                 alt="${image.title}"
-                 loading="lazy">
+        case "×":
+            result = firstNumber * secondNumber;
+            break;
 
-            <div class="card-info">
-                <h3>${image.title}</h3>
-                <p>${image.category}</p>
-            </div>
-        `;
-
-        card.addEventListener("click", () => {
-            openLightbox(index);
-        });
-
-        card.addEventListener("keydown", (event) => {
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                openLightbox(index);
+        case "÷":
+            if (secondNumber === 0) {
+                currentValue = "Cannot divide by zero";
+                previousValue = "";
+                selectedOperator = null;
+                shouldResetScreen = true;
+                updateDisplay();
+                return;
             }
-        });
 
-        gallery.appendChild(card);
-    });
-}
-
-// OPEN LIGHTBOX
-function openLightbox(index) {
-
-    currentIndex = index;
-    lastFocusedElement = document.activeElement;
-
-    updateLightbox();
-
-    lightbox.classList.add("show");
-    lightbox.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-
-    closeBtn.focus();
-}
-
-// UPDATE LIGHTBOX
-function updateLightbox() {
-
-    const image = currentImages[currentIndex];
-
-    lightboxImg.src = image.url;
-    lightboxImg.alt = image.title;
-
-    lightboxTitle.textContent = image.title;
-    lightboxCategory.textContent = image.category;
-}
-
-// CLOSE LIGHTBOX
-function closeLightbox() {
-
-    lightbox.classList.remove("show");
-    lightbox.setAttribute("aria-hidden", "true");
-
-    document.body.style.overflow = "";
-
-    if (lastFocusedElement) {
-        lastFocusedElement.focus();
+            result = firstNumber / secondNumber;
+            break;
     }
+
+    previousValue = firstNumber+ " " +operator+ " " +secondNumber+ "=";
+
+    currentValue = String(Number(result.toPrecision(12)));
+
+    selectedOperator = null;
+    shouldResetScreen = true;
+
+    updateDisplay();
 }
 
-// NEXT IMAGE
-function showNextImage() {
+// CLEAR ALL
+function clearCalculator() {
+    currentValue = "0";
+    previousValue = "";
+    selectedOperator = null;
+    shouldResetScreen = false;
 
-    currentIndex =
-        (currentIndex + 1) % currentImages.length;
-
-    updateLightbox();
+    updateDisplay();
 }
 
-// PREVIOUS IMAGE
-function showPreviousImage() {
+// DELETE LAST DIGIT
+function deleteNumber() {
+    if (shouldResetScreen) return;
 
-    currentIndex =
-        (currentIndex - 1 + currentImages.length)
-        % currentImages.length;
+    currentValue = currentValue.slice(0, -1);
 
-    updateLightbox();
+    if (currentValue === "" || currentValue === "-") {
+        currentValue = "0";
+    }
+
+    updateDisplay();
 }
 
-// FILTER BUTTONS
-filterButtons.forEach(button => {
+// PERCENTAGE
+function calculatePercentage() {
+    currentValue = String(parseFloat(currentValue) / 100);
+    shouldResetScreen = true;
 
+    updateDisplay();
+}
+
+// NUMBER BUTTON EVENTS
+numberButtons.forEach(button => {
     button.addEventListener("click", () => {
-
-        filterButtons.forEach(btn =>
-            btn.classList.remove("active")
-        );
-
-        button.classList.add("active");
-
-        displayImages(button.dataset.filter);
+        appendNumber(button.dataset.number);
     });
 });
 
-// BUTTON EVENTS
-closeBtn.addEventListener("click", closeLightbox);
-nextBtn.addEventListener("click", showNextImage);
-prevBtn.addEventListener("click", showPreviousImage);
+// OPERATOR BUTTON EVENTS
+operatorButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        chooseOperator(button.dataset.operator);
+    });
+});
 
-// CLOSE WHEN CLICKING OUTSIDE IMAGE
-lightbox.addEventListener("click", (event) => {
+// ACTION BUTTON EVENTS
+actionButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        const action = button.dataset.action;
 
-    if (event.target === lightbox) {
-        closeLightbox();
+        switch (action) {
+            case "clear":
+                clearCalculator();
+                break;
+
+            case "delete":
+                deleteNumber();
+                break;
+
+            case "decimal":
+                appendDecimal();
+                break;
+
+            case "calculate":
+                calculate();
+                break;
+
+            case "percent":
+                calculatePercentage();
+                break;
+        }
+    });
+});
+
+// KEYBOARD SUPPORT
+document.addEventListener("keydown", event => {
+    if (/^[0-9]$/.test(event.key)) {
+        appendNumber(event.key);
+    } else if (event.key === ".") {
+        appendDecimal();
+    } else if (["+", "-", "*", "/"].includes(event.key)) {
+        const operators = {
+            "+": "+",
+            "-": "-",
+            "*": "×",
+            "/": "÷"
+        };
+
+        chooseOperator(operators[event.key]);
+    } else if (event.key === "Enter" || event.key === "=") {
+        event.preventDefault();
+        calculate();
+    } else if (event.key === "Backspace") {
+        deleteNumber();
+    } else if (event.key === "Escape") {
+        clearCalculator();
     }
 });
 
-// KEYBOARD NAVIGATION
-document.addEventListener("keydown", (event) => {
-
-    if (!lightbox.classList.contains("show")) return;
-
-    if (event.key === "Escape") {
-        closeLightbox();
-    }
-    else if (event.key === "ArrowRight") {
-        showNextImage();
-    }
-    else if (event.key === "ArrowLeft") {
-        showPreviousImage();
-    }
-});
-
-// INITIALIZE GALLERY
-displayImages();
+// INITIALIZE
+updateDisplay();
