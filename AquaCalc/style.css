@@ -1,0 +1,143 @@
+/* GENERAL STYLING */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #eaf4ff, #d5e9ff);
+    font-family: Arial, sans-serif;
+    padding: 20px;
+}
+
+/* CALCULATOR CONTAINER */
+.calculator {
+    width: 100%;
+    max-width: 380px;
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 25px;
+    box-shadow: 0 15px 40px rgba(70, 120, 170, 0.15);
+}
+
+/* HEADER */
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #315f91;
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #91a9c2;
+    font-size: 13px;
+}
+
+/* DISPLAY */
+.display {
+    background: #edf5ff;
+    padding: 22px 18px;
+    border-radius: 16px;
+    text-align: right;
+    min-height: 105px;
+    margin-bottom: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+}
+
+#previous-operand {
+    color: #91a9c2;
+    font-size: 15px;
+    min-height: 22px;
+    overflow-wrap: anywhere;
+}
+
+#current-operand {
+    color: #315f91;
+    font-size: 34px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+/* BUTTON GRID */
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+/* ALL BUTTONS */
+button {
+    height: 62px;
+    border: none;
+    border-radius: 15px;
+    background: #f1f6fc;
+    color: #41698f;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+button:hover {
+    background: #dcecff;
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+/* SPECIAL BUTTONS */
+.action {
+    background: #dcecff;
+    color: #315f91;
+}
+
+.operator {
+    background: #c9e2ff;
+    color: #285b91;
+}
+
+.equals {
+    background: #568fc9;
+    color: white;
+}
+
+.equals:hover {
+    background: #3979b8;
+}
+
+.zero {
+    grid-column: span 2;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    color: #91a9c2;
+    font-size: 12px;
+    margin-top: 22px;
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 400px) {
+    .calculator {
+        padding: 20px;
+    }
+
+    button {
+        height: 55px;
+    }
+}
